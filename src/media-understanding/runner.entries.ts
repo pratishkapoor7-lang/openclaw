@@ -70,6 +70,7 @@ import {
 } from "./resolve.js";
 import { isTranscriptArtifactText } from "./transcription-text.js";
 import type { AudioTranscriptionRequest } from "./types.js";
+import { isYouTubeVideoUrl } from "./youtube-url.js";
 
 function trimOutput(text: string, maxChars?: number): string {
   const trimmed = text.trim();
@@ -410,19 +411,29 @@ export async function runProviderEntry(params: {
     throw new Error(`Video understanding provider "${providerId}" not available.`);
   }
   const describeVideo = provider.describeVideo;
-  const media = await params.cache.getBuffer({
-    attachmentIndex: params.attachmentIndex,
-    maxBytes,
-    timeoutMs,
-    signal: params.execution?.signal,
-  });
-  const estimatedBase64Bytes = estimateBase64Size(media.size);
-  const maxBase64Bytes = resolveVideoMaxBase64Bytes(maxBytes);
-  if (estimatedBase64Bytes > maxBase64Bytes) {
-    throw new MediaUnderstandingSkipError(
-      "maxBytes",
-      `Video attachment ${params.attachmentIndex + 1} base64 payload ${estimatedBase64Bytes} exceeds ${maxBase64Bytes}`,
-    );
+  // A YouTube link is fetched by the provider, so there is nothing to download or size-check here.
+  const remoteUrl = params.cache.getRemoteUrl(params.attachmentIndex);
+  const youtubeUrl = remoteUrl && isYouTubeVideoUrl(remoteUrl) ? remoteUrl : undefined;
+  if (youtubeUrl && !provider.describeVideoUrl) {
+    throw new Error(`Video understanding provider "${providerId}" cannot analyze YouTube URLs.`);
+  }
+  const media = youtubeUrl
+    ? undefined
+    : await params.cache.getBuffer({
+        attachmentIndex: params.attachmentIndex,
+        maxBytes,
+        timeoutMs,
+        signal: params.execution?.signal,
+      });
+  if (media) {
+    const estimatedBase64Bytes = estimateBase64Size(media.size);
+    const maxBase64Bytes = resolveVideoMaxBase64Bytes(maxBytes);
+    if (estimatedBase64Bytes > maxBase64Bytes) {
+      throw new MediaUnderstandingSkipError(
+        "maxBytes",
+        `Video attachment ${params.attachmentIndex + 1} base64 payload ${estimatedBase64Bytes} exceeds ${maxBase64Bytes}`,
+      );
+    }
   }
   const auth = await resolveProviderExecutionAuth({
     ...params,
@@ -446,11 +457,8 @@ export async function runProviderEntry(params: {
   const result = await executeProviderRequest(
     providerId,
     auth,
-    (requestAuth) =>
-      describeVideo({
-        buffer: media.buffer,
-        fileName: media.fileName,
-        mime: media.mime,
+    (requestAuth) => {
+      const common = {
         ...requestAuth,
         baseUrl,
         headers,
@@ -460,7 +468,16 @@ export async function runProviderEntry(params: {
         timeoutMs,
         fetchFn,
         signal: params.execution?.signal,
-      }),
+      };
+      return media
+        ? describeVideo({
+            buffer: media.buffer,
+            fileName: media.fileName,
+            mime: media.mime,
+            ...common,
+          })
+        : provider.describeVideoUrl!({ url: youtubeUrl!, ...common });
+    },
     params.execution,
   );
   return ok({

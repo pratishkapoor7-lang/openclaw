@@ -16,7 +16,9 @@ export type AudioTranscriptionRequest = MediaUnderstandingProviderRequest & {
   query?: Record<string, string | number | boolean | string[]>;
 };
 
-type MediaUnderstandingProviderRequest = ImagesDescriptionInput & {
+type MediaUnderstandingProviderRequest = ImagesDescriptionInput & MediaUnderstandingRequestOptions;
+
+type MediaUnderstandingRequestOptions = {
   /** Compatibility field for existing providers; prefer auth.kind/apiKey. */
   apiKey: string;
   auth?: MediaUnderstandingProviderRequestAuth;
@@ -31,6 +33,9 @@ type MediaUnderstandingProviderRequest = ImagesDescriptionInput & {
 };
 
 export type VideoDescriptionRequest = MediaUnderstandingProviderRequest;
+
+/** A video the provider fetches itself, such as a YouTube URL; no bytes are downloaded locally. */
+export type VideoUrlDescriptionRequest = MediaUnderstandingRequestOptions & { url: string };
 
 export type MediaUnderstandingProviderAuthResult =
   | { kind: "none"; source: string }

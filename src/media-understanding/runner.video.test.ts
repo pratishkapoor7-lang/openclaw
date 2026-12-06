@@ -130,6 +130,55 @@ describe("runCapability video", () => {
     });
   });
 
+  describe("YouTube URLs", () => {
+    const youtubeCtx = {
+      media: [{ url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", contentType: "video/*" }],
+    };
+    async function runYouTube(provider: MediaUnderstandingProvider) {
+      const media = normalizeMediaAttachments(youtubeCtx);
+      const cache = createMediaAttachmentCache(media);
+      try {
+        return await runCapability({
+          capability: "video",
+          cfg: videoConfig([{ provider: "moonshot", model: "kimi-k2.5" }]),
+          ctx: youtubeCtx,
+          attachments: cache,
+          media,
+          providerRegistry: new Map([[provider.id, provider]]),
+        });
+      } finally {
+        await cache.cleanup();
+      }
+    }
+
+    it("hands the URL to the provider without downloading the page", async () => {
+      const describeVideo = vi.fn();
+      const describeVideoUrl = vi.fn(async (req: { url: string; prompt?: string }) => ({
+        text: `watched ${req.url}`,
+        model: "kimi-k2.5",
+      }));
+      const result = await runYouTube({
+        id: "moonshot",
+        capabilities: ["video"],
+        describeVideo,
+        describeVideoUrl,
+      });
+      expect(result.decision.outcome).toBe("success");
+      expect(result.outputs[0]?.text).toBe("watched https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+      expect(describeVideoUrl).toHaveBeenCalledOnce();
+      expect(describeVideo).not.toHaveBeenCalled();
+    });
+
+    it("fails clearly when the provider cannot analyze YouTube URLs", async () => {
+      const describeVideo = vi.fn();
+      const result = await runYouTube({ id: "moonshot", capabilities: ["video"], describeVideo });
+      expect(result.outputs).toEqual([]);
+      expect(result.decision.outcome).toBe("failed");
+      expect(JSON.stringify(result.decision)).toContain("cannot analyze YouTube URLs");
+      expect(describeVideo).not.toHaveBeenCalled();
+    });
+  });
+
   const prefix = "v".repeat(79);
   const text = `${prefix}${String.fromCodePoint(0x1f600)}tail`;
   it.each([

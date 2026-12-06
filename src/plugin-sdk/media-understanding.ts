@@ -23,6 +23,7 @@ export type {
   MediaUnderstandingProviderRequestAuth,
   MediaUnderstandingProviderSyntheticAuthResult,
   VideoDescriptionRequest,
+  VideoUrlDescriptionRequest,
 } from "../media-understanding/types.js";
 
 export {
