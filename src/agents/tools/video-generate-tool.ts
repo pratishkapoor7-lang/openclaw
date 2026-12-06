@@ -29,7 +29,10 @@ import { buildMediaGenerationRequestKey } from "../media-generation-task-status-
 import { getCustomProviderApiKey } from "../model-auth.js";
 import { resolveProviderIdForAuth } from "../provider-auth-aliases.js";
 import { ToolInputError, readToolStringParam, type AnyAgentTool } from "./common.js";
-import { persistGeneratedMediaBatch } from "./generated-media-batch-persistence.js";
+import {
+  buildTimestampedMediaName,
+  persistGeneratedMediaBatch,
+} from "./generated-media-batch-persistence.js";
 import {
   hasSnapshotCapabilityProviderAvailability,
   loadCapabilityMetadataSnapshot,
@@ -543,7 +546,7 @@ export function createVideoGenerateTool(
                           video.mimeType,
                           GENERATED_VIDEO_MEDIA_SUBDIR,
                           mediaMaxBytes,
-                          filename || video.fileName,
+                          filename || video.fileName || buildTimestampedMediaName("video"),
                         );
                         return {
                           value: buildSavedMediaAttachment("video", savedMedia),

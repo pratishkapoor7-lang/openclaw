@@ -306,7 +306,7 @@ Use `image_generate action=list` to inspect runtime capabilities.
   `image_generate` through dynamic tools, this per-call value still overrides
   the configured default and is capped at 600000 ms.
 </ParamField>
-<ParamField path="filename" type="string">Output filename hint.</ParamField>
+<ParamField path="filename" type="string">Output filename hint. Defaults to `image-<UTC timestamp>`.</ParamField>
 <ParamField path="openai" type="object">
   OpenAI-only hints: `background`, `moderation`, `outputCompression`, and `user`.
 </ParamField>

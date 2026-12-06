@@ -175,6 +175,11 @@ export class MediaAttachmentCache {
     }
   }
 
+  /** Returns the attachment's remote HTTP(S) URL, if it has one. */
+  getRemoteUrl(attachmentIndex: number): string | undefined {
+    return remoteFetchUrl(this.entries.get(attachmentIndex)?.attachment.url);
+  }
+
   /** Returns attachment bytes, MIME hint, filename, and size within the requested byte limit. */
   async getBuffer(params: {
     attachmentIndex: number;

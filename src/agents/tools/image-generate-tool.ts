@@ -34,7 +34,10 @@ import {
   readToolStringParam,
   type AnyAgentTool,
 } from "./common.js";
-import { persistGeneratedMediaBuffers } from "./generated-media-batch-persistence.js";
+import {
+  buildTimestampedMediaName,
+  persistGeneratedMediaBuffers,
+} from "./generated-media-batch-persistence.js";
 import { createImageGenerateReviewActionResult } from "./image-generate-review-actions.js";
 import {
   createImageGenerateDuplicateGuardResult,
@@ -637,7 +640,7 @@ export function createImageGenerateTool(
                   const fitted = await fitGeneratedImagesToMaxBytes(
                     result.images.map((image) => ({
                       ...image,
-                      fileName: filename || image.fileName,
+                      fileName: filename || image.fileName || buildTimestampedMediaName("image"),
                     })),
                     maxBytes,
                   );

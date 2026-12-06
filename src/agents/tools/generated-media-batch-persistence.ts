@@ -1,5 +1,10 @@
 import { deleteMediaBuffer, saveMediaBuffer, type SavedMedia } from "../../media/store.js";
 
+/** Default name for generated media when neither the caller nor the provider names it. */
+export function buildTimestampedMediaName(prefix: "image" | "video", now = new Date()): string {
+  return `${prefix}-${now.toISOString().slice(0, 19).replace(/:/g, "-")}`;
+}
+
 type GeneratedMediaSave<T> = {
   value: T;
   savedMedia?: SavedMedia;

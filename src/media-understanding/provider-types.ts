@@ -18,6 +18,7 @@ import type {
   MediaUnderstandingProviderAuthResult,
   MediaUnderstandingProviderSyntheticAuthResult,
   VideoDescriptionRequest,
+  VideoUrlDescriptionRequest,
 } from "./types.js";
 
 export type AudioTranscriptionConfigContext = Pick<
@@ -98,6 +99,8 @@ export type MediaUnderstandingProvider = MediaUnderstandingProviderMetadata & {
     req: AudioTranscriptionContext,
   ) => Promise<Result<AudioTranscriptionResult, unknown>>;
   describeVideo?: (req: VideoDescriptionRequest) => Promise<VideoDescriptionResult>;
+  /** Describes a YouTube video by URL for providers whose API fetches it server-side. */
+  describeVideoUrl?: (req: VideoUrlDescriptionRequest) => Promise<VideoDescriptionResult>;
   describeImage?: (req: ImageDescriptionRequest) => Promise<ImageDescriptionResult>;
   describeImages?: (req: ImagesDescriptionRequest) => Promise<ImagesDescriptionResult>;
   extractStructured?: (req: StructuredExtractionRequest) => Promise<StructuredExtractionResult>;

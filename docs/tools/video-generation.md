@@ -218,7 +218,7 @@ dimensions). Providers that do not declare it surface the value via
   `"status"` returns the current session task; `"list"` inspects providers.
 </ParamField>
 <ParamField path="model" type="string">Provider/model override (e.g. `runway/gen4.5`).</ParamField>
-<ParamField path="filename" type="string">Output filename hint.</ParamField>
+<ParamField path="filename" type="string">Output filename hint. Defaults to `video-<UTC timestamp>`.</ParamField>
 <ParamField path="timeoutMs" type="number">Optional provider operation timeout in milliseconds. When omitted, OpenClaw uses `agents.defaults.mediaModels.video.timeoutMs` if configured, otherwise the plugin-authored provider default when one exists.</ParamField>
 
 For Runway and Together, an explicit timeout covers submission, polling, and
